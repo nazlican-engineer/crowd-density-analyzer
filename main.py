@@ -11,83 +11,63 @@
 #Nesne sınıflarını tahmin eder.
 
 import cv2
-from ultralytics import YOLO
 
-# Modeli yükle
-model = YOLO("yolo11n.pt")
+from src.config import (
+    IMAGE_PATH,
+    DISPLAY_WIDTH,
+    DISPLAY_HEIGHT
+)
 
-# Görüntüyü oku
-image = cv2.imread("data/sample.jpg")
+from src.detector import load_model, detect_people
 
-if image is None:
-    print("Görüntü okunamadı!")
-else:
-    CONFIDENCE_THRESHOLD = 0.03
-    # İnsanları tespit ediyoruz
-    results = model(
-    image,
-    classes=[0],
-    conf=CONFIDENCE_THRESHOLD
-    #iou=0.05 varsayılan IOU değerini kullandığımızda daha fazla insan tespit ediyoruz
-    )
+from src.visualization import (
+    draw_detections,
+    draw_people_count
+)
 
-    # Tespit edilen kutuları alıyoruz
-    boxes = results[0].boxes
 
-    # İnsan sayısını hesaplıyoruz
+def main():
+
+    # Modeli yükle
+    model = load_model()
+
+    # Görüntüyü oku
+    image = cv2.imread(IMAGE_PATH)
+
+    if image is None:
+        print("Görüntü okunamadı!")
+        return
+
+    # İnsanları tespit et
+    boxes = detect_people(model, image)
+
+    # İnsan sayısını hesapla
     people_count = len(boxes)
 
     print("Tespit edilen insan sayısı:", people_count)
 
-    annotated_image = image.copy()
-
-    for box in boxes:
-
-        # Bounding box koordinatlarını alıyoruz
-        x1, y1, x2, y2 = map(int, box.xyxy[0].tolist())
-
-        # Güven skorunu al
-        confidence = float(box.conf[0])
-
-        # İnsan etrafına kutu çiz
-        cv2.rectangle(
-            annotated_image,
-            (x1, y1),
-            (x2, y2),
-            (0, 255, 0),
-            2
-        )
-
-        # Güven skorunu yaz
-        cv2.putText(
-            annotated_image,
-            f"{confidence:.2f}",
-            (x1, max(15, y1 - 5)),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.5,
-            (0, 255, 0),
-            1
-        )
+    # Tespit sonuçlarını görselleştir
+    annotated_image = draw_detections(image, boxes)
 
     # Toplam insan sayısını görüntüye yaz
-    cv2.putText(
+    annotated_image = draw_people_count(
         annotated_image,
-        f"People Count: {people_count}",
-        (30, 50),
-        cv2.FONT_HERSHEY_SIMPLEX,
-        1.2,
-        (0, 0, 255),
-        3
+        people_count
     )
 
-    # Görüntüyü ekrana uygun boyuta getir
+    # Görüntüyü boyutlandır
     display_image = cv2.resize(
         annotated_image,
-        (960, 640),
+        (DISPLAY_WIDTH, DISPLAY_HEIGHT),
         interpolation=cv2.INTER_AREA
     )
 
+    # Görüntüyü göster
     cv2.imshow("Crowd Density Analyzer", display_image)
 
     cv2.waitKey(0)
     cv2.destroyAllWindows()
+
+
+if __name__ == "__main__":
+    main()
