@@ -1,7 +1,8 @@
 # Model Configuration
 MODEL_PATH = "yolo11n.pt"
 PERSON_CLASS_ID = 0
-CONFIDENCE_THRESHOLD = 0.03
+CONFIDENCE_THRESHOLD = 0.05
+NMS_IOU_THRESHOLD = 0.50
 
 # Image Configuration
 IMAGE_PATH = "data/sample.jpg"
