@@ -50,3 +50,33 @@ def save_density_report(grid_counts):
                 ])
 
     return output_path
+
+
+def save_video_density_report(video_records):
+
+    output_dir = Path("outputs")
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    output_path = output_dir / "video_density_report.csv"
+
+    if not video_records:
+        return None
+
+    with open(
+        output_path,
+        "w",
+        newline="",
+        encoding="utf-8"
+    ) as file:
+
+        writer = csv.DictWriter(
+            file,
+            fieldnames=video_records[0].keys()
+        )
+
+        writer.writeheader()
+
+        writer.writerows(video_records)
+
+    return output_path
