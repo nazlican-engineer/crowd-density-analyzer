@@ -1,6 +1,7 @@
 # Model Configuration
 MODEL_PATH = "yolo11n.pt"
 PERSON_CLASS_ID = 0
+IMAGE_SIZE = 1280
 CONFIDENCE_THRESHOLD = 0.05
 NMS_IOU_THRESHOLD = 0.50
 
@@ -26,3 +27,7 @@ DENSITY_COLORS = {
     "MEDIUM": (0, 255, 255),
     "HIGH": (0, 0, 255)
 }
+
+# Video Configuration
+VIDEO_PATH = "data/sample.mp4"
+VIDEO_DURATION = 10 #videoumuzun ilk 10 saniyesi
