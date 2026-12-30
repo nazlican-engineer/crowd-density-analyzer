@@ -52,7 +52,8 @@ def get_predictions(
     model,
     image_path,
     confidence_threshold,
-    nms_iou_threshold
+    nms_iou_threshold,
+    image_size=640
 ):
     image = cv2.imdecode(
         np.fromfile(str(image_path), dtype=np.uint8),
@@ -70,8 +71,9 @@ def get_predictions(
     classes=[0],
     conf=confidence_threshold,
     iou=nms_iou_threshold,
+    imgsz=image_size,
     verbose=False
-)
+    )
 
     predicted_boxes = results[0].boxes.xyxy.cpu().numpy()
 
