@@ -1,9 +1,20 @@
 # Model Configuration
 MODEL_PATH = "yolo11n.pt"
 PERSON_CLASS_ID = 0
-IMAGE_SIZE = 1280
-CONFIDENCE_THRESHOLD = 0.05
+IMAGE_SIZE = 960
+CONFIDENCE_THRESHOLD = 0.10
 NMS_IOU_THRESHOLD = 0.50
+
+
+# Tracking Configuration
+TRACKER_CONFIG = "bytetrack.yaml"
+TRACK_HISTORY_LENGTH = 30
+
+# Motion Visualization
+MOTION_DISPLAY_MODE = "arrow"
+MOTION_LOOKBACK = 10
+MOTION_MIN_DISTANCE = 3
+MOTION_ARROW_LENGTH = 25
 
 # Image Configuration
 IMAGE_PATH = "data/sample.jpg"
@@ -30,4 +41,4 @@ DENSITY_COLORS = {
 
 # Video Configuration
 VIDEO_PATH = "data/sample.mp4"
-VIDEO_DURATION = 10 #videoumuzun ilk 10 saniyesi
+VIDEO_DURATION = 13 #videoumuzun ilk 10 saniyesi
