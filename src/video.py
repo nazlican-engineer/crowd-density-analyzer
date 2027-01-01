@@ -2,15 +2,25 @@ import cv2
 import time 
 from pathlib import Path
 from src.reporting import save_video_density_report
+from src.tracking import (
+    create_track_history,
+    update_track_history
+)
+
 
 from src.config import (
     VIDEO_PATH,
     VIDEO_DURATION,
     GRID_ROWS,
-    GRID_COLS
+    GRID_COLS,
+    MODEL_PATH,
+    IMAGE_SIZE,
+    CONFIDENCE_THRESHOLD,
+    NMS_IOU_THRESHOLD
 )
 
-from src.detector import load_model, detect_people
+
+from src.detector import load_model, track_people
 
 from src.visualization import (
     draw_detections,
@@ -19,7 +29,8 @@ from src.visualization import (
     draw_people_centers,
     draw_grid,
     draw_grid_counts,
-    draw_density_legend
+    draw_density_legend,
+    draw_motion
 )
 
 from src.density import (
@@ -29,6 +40,15 @@ from src.density import (
 
 
 def process_video():
+
+    print("\n--- MODEL CONFIGURATION ---")
+
+    print("Model:", MODEL_PATH)
+    print("Image Size:", IMAGE_SIZE)
+    print("Confidence Threshold:", CONFIDENCE_THRESHOLD)
+    print("NMS IoU Threshold:", NMS_IOU_THRESHOLD)
+
+    print("---------------------------\n")
 
     cap = cv2.VideoCapture(VIDEO_PATH)
 
@@ -64,6 +84,7 @@ def process_video():
 
     video_writer = None
     video_records = []
+    track_history = create_track_history()
 
     start_time = time.perf_counter()
     while frame_count < max_frames:
@@ -75,10 +96,15 @@ def process_video():
 
         frame_count += 1
 
-        # Detect people
-        boxes = detect_people(model, frame)
+        boxes = track_people(model, frame)
 
         people_count = len(boxes)
+
+        if boxes.id is not None:
+         track_ids = boxes.id.int().cpu().tolist()
+        else:
+         track_ids = []
+
 
         # Get bounding box coordinates
         box_coordinates = boxes.xyxy.cpu().numpy()
@@ -86,6 +112,14 @@ def process_video():
         # Calculate people centers
         centers = calculate_people_centers(
             box_coordinates
+        )
+
+
+        if track_ids:
+           update_track_history(
+           track_history,
+           track_ids,
+           centers
         )
 
         # Calculate regional people counts
@@ -121,6 +155,11 @@ def process_video():
             frame,
             grid_counts
         )
+
+        annotated_frame = draw_motion(
+        annotated_frame,
+        track_history,
+        track_ids)
 
         # Draw bounding boxes
         annotated_frame = draw_detections(
@@ -190,15 +229,35 @@ def process_video():
             interpolation=cv2.INTER_AREA
         )
 
-        # Display the processed frame
-        cv2.imshow(
-            "Crowd Density - Video",
-            display_frame
-        )
+        cv2.imshow("Crowd Density - Video", display_frame)
 
-        if cv2.waitKey(1) & 0xFF == ord("q"):
+        key = cv2.waitKey(1) & 0xFF
+
+        # Pause and resume video processing
+        if key == ord(" "):
+            print("Video paused. Press SPACE to resume.")
+
+            pause_start = time.perf_counter()
+
+            while True:
+                key = cv2.waitKey(0) & 0xFF
+
+                if key == ord(" "):
+                    print("Video resumed.")
+                    break
+
+                if key == ord("q"):
+                    break
+
+            start_time += time.perf_counter() - pause_start
+
+        # Stop video processing
+        if key == ord("q"):
             break
 
+    elapsed_time = time.perf_counter() - start_time
+
+ 
     elapsed_time = time.perf_counter() - start_time
 
     processing_fps = (
