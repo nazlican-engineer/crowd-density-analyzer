@@ -42,3 +42,9 @@ DENSITY_COLORS = {
 # Video Configuration
 VIDEO_PATH = "data/sample.mp4"
 VIDEO_DURATION = 13 #videoumuzun ilk 10 saniyesi
+
+# Line crossing configuration
+LINE_POSITION_RATIO = 0.50
+LINE_CROSSING_MARGIN = 5
+LINE_COLOR = (0, 165, 255)
+LINE_THICKNESS = 2

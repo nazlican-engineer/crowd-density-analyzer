@@ -4,6 +4,11 @@ import numpy as np
 from src.density import get_density_level
 
 from src.config import (
+    LINE_COLOR,
+    LINE_THICKNESS
+)
+
+from src.config import (
     DENSITY_ALPHA,
     DENSITY_COLORS,
     LOW_DENSITY_MAX,
@@ -528,5 +533,58 @@ def draw_motion(image, track_history, track_ids):
             track_history,
             track_ids
         )
+
+    return image
+
+def draw_crossing_line(image, line_y, crossing_state):
+
+    height, width = image.shape[:2]
+
+    scale = get_visual_scale(image)
+
+    thickness = max(
+        1,
+        round(LINE_THICKNESS * scale)
+    )
+
+    cv2.line(
+        image,
+        (0, line_y),
+        (width - 1, line_y),
+        LINE_COLOR,
+        thickness,
+        cv2.LINE_AA
+    )
+
+    in_count = crossing_state["in_count"]
+    out_count = crossing_state["out_count"]
+
+    text = f"IN: {in_count} | OUT: {out_count}"
+
+    font_scale = max(0.35, 0.8 * scale)
+    text_thickness = max(1, round(2 * scale))
+    text_y = max(15, line_y - 10)
+
+    cv2.putText(
+        image,
+        text,
+        (10, text_y),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        font_scale,
+        (0, 0, 0),
+        text_thickness + 2,
+        cv2.LINE_AA
+    )
+
+    cv2.putText(
+        image,
+        text,
+        (10, text_y),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        font_scale,
+        LINE_COLOR,
+        text_thickness,
+        cv2.LINE_AA
+    )
 
     return image

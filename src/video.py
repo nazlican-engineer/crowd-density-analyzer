@@ -30,12 +30,19 @@ from src.visualization import (
     draw_grid,
     draw_grid_counts,
     draw_density_legend,
-    draw_motion
+    draw_motion,
+    draw_crossing_line
 )
 
 from src.density import (
     calculate_people_centers,
     calculate_grid_counts
+)
+
+from src.line_crossing import (
+    create_crossing_state,
+    calculate_line_position,
+    update_line_crossing
 )
 
 
@@ -85,6 +92,7 @@ def process_video():
     video_writer = None
     video_records = []
     track_history = create_track_history()
+    crossing_state = create_crossing_state()
 
     start_time = time.perf_counter()
     while frame_count < max_frames:
@@ -122,6 +130,16 @@ def process_video():
            centers
         )
 
+        line_y = calculate_line_position(frame)
+
+        update_line_crossing(
+            crossing_state,
+            track_ids,
+            centers,
+            line_y
+        )
+        
+
         # Calculate regional people counts
         grid_counts = calculate_grid_counts(
             frame,
@@ -135,7 +153,9 @@ def process_video():
         record = {
             "frame": frame_count,
             "timestamp": round(timestamp, 3),
-            "people_count": people_count
+            "people_count": people_count,
+            "in_count": crossing_state["in_count"],
+            "out_count": crossing_state["out_count"]
         }
 
         for row in range(GRID_ROWS):
@@ -184,6 +204,12 @@ def process_video():
         annotated_frame = draw_grid_counts(
             annotated_frame,
             grid_counts
+        )
+
+        annotated_frame = draw_crossing_line(
+            annotated_frame,
+            line_y,
+            crossing_state
         )
 
         # Draw total people count
@@ -257,9 +283,6 @@ def process_video():
 
     elapsed_time = time.perf_counter() - start_time
 
- 
-    elapsed_time = time.perf_counter() - start_time
-
     processing_fps = (
         frame_count / elapsed_time
         if elapsed_time > 0
@@ -269,6 +292,18 @@ def process_video():
     print("Processed Frames:", frame_count)
     print(f"Processing Time: {elapsed_time:.2f} seconds")
     print(f"Processing FPS: {processing_fps:.2f}")
+
+    print("\n--- LINE CROSSING SUMMARY ---")
+
+    print("Total IN:", crossing_state["in_count"])
+    print("Total OUT:", crossing_state["out_count"])
+
+    print(
+        "Total Crossings:",
+          crossing_state["in_count"]
+        + crossing_state["out_count"]
+    )
+
 
     if video_writer is not None:
         video_saved = video_writer.isOpened()
